@@ -15,7 +15,7 @@ import {circular} from "./rodantes.js"
 import {ambulancias} from './ambulancias.js'
 import {anticipoTransito,transito,limpiarTransito,zonaExterior,rutaLigera,muestraLigera} from './transito.js'
 import {repartirSubidas} from './subidas.js'
-import {telefono} from './telefono.js'
+import {telefono,tactil} from './telefono.js'
 import {insistir} from './turnos.js'
 import {seguirDedo} from './dedo.js'
 import {prepararProgramas,anticiparInicio,anticiparVariantes,puertaProgramas,filaGPU} from './prepararProgramas.js'
@@ -89,7 +89,7 @@ const modoVuelo=!vista&&!probar&&!paseo&&['1','medir','aire'].includes(opciones.
 const vuelo=modoVuelo?await import('./avioneta.js'):null
 // Sin ese parámetro la avioneta espera en la misma pista y se carga al acercarse.
 // Todavía no tiene mandos táctiles: en el celular no se ofrece.
-const PISTA=[-8898.3,-12468.9],conAvioneta=!mobile&&!vista&&!probar&&!paseo&&opciones.get('avioneta')!=='0'
+const PISTA=[-8898.3,-12468.9],conAvioneta=!tactil&&!vista&&!probar&&!paseo&&opciones.get('avioneta')!=='0'
 // El segundo sitio: rodaje de los hangares de aviación general de El Dorado, junto a su portón abierto.
 const HANGAR=[-8128,2597,-1.405]
 const sinVida=(modoVuelo==='medir'||modoVuelo==='aire')&&opciones.get('vida')==='no'
@@ -489,7 +489,7 @@ $('#sound').onclick=audio
 // El constructor del contexto bloquea unos 100 ms en Mac. Crearlo suspendido
 // durante la carga saca ese tirón del primer gesto, que solo lo reanuda.
 // En pantallas táctiles se sigue creando dentro del gesto.
-if(!mobile)try{ac=new (window.AudioContext||window.webkitAudioContext)();ac.suspend().catch(()=>{})}catch{ac=undefined}
+if(!tactil)try{ac=new (window.AudioContext||window.webkitAudioContext)();ac.suspend().catch(()=>{})}catch{ac=undefined}
 // El primer gesto habilita Web Audio. En pantallas táctiles el navegador
 // puede exigir que se suelte el dedo antes de permitir la reproducción.
 let primerGesto=true
@@ -608,7 +608,7 @@ const ciclo=crearCiclovia({T,scene,camera,altura,telefono,circuitos:circuitosCer
  avisar()
 }})
 ciclo.preparar()
-const ruidos=sonidos({mobile,piso,distanciaCalle:(x,z)=>calleCercana(x,z)[0],contexto:()=>puedeSonar()?ac:null,oyente:()=>({x:p.x,z:p.z,a:p.a+(p.aim||0)})})
+const ruidos=sonidos({mobile:tactil,piso,distanciaCalle:(x,z)=>calleCercana(x,z)[0],contexto:()=>puedeSonar()?ac:null,oyente:()=>({x:p.x,z:p.z,a:p.a+(p.aim||0)})})
 // Nada suena antes del primer toque: se baja al entrar, no mientras se espera.
 let silenciado=probar
 try{silenciado||=localStorage.getItem('bogotown.sonido')==='off'}catch{}
@@ -986,7 +986,7 @@ function sirenasDelTrafico(){
 }
 function callarSirena(){sirena?.parar();sirena=null}
 function apagarSirena(){callarSirena();if(autoSirena)autoSirena.sirena=false;autoSirena=null;tonoSirena=-1}
-if(mobile)$('#tools').append(botonPito)
+if(tactil)$('#tools').append(botonPito)
 function updateUI(){
  let on=!!p.seat
  botonPito.hidden=!on||!!p.seat.avion
@@ -1013,7 +1013,7 @@ addEventListener('keydown',e=>{
  if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault()
  keys[e.code]=true
  if(e.repeat)return
- if((!mobile||matchMedia('(any-pointer:fine)').matches)&&/^(Key[WASD]|Arrow(Left|Right|Up|Down))$/.test(e.code))raton.tomar()
+ if((!tactil||matchMedia('(any-pointer:fine)').matches)&&/^(Key[WASD]|Arrow(Left|Right|Up|Down))$/.test(e.code))raton.tomar()
  if(!p.seat)jugador.tecla(e.code)
  if(e.code==='KeyE'||e.code==='KeyF')use()
  if(e.code==='KeyC')switchCam()
@@ -1577,7 +1577,7 @@ function comprobarInicio(){
  return true
 }
 if(paseo)say(tr('Carrera 16 · Toca para tomar el control'))
-else if(mobile&&!probar)say(tr('Mueve el círculo para caminar. Desliza para mirar.'))
+else if(tactil&&!probar)say(tr('Mueve el círculo para caminar. Desliza para mirar.'))
 function photo(){clean=!clean;$('#hud').style.display=clean?'none':'block';$('#shade').hidden=clean}
 $('#photo').onclick=photo
 view.addEventListener('click',()=>{if(clean)photo()})
